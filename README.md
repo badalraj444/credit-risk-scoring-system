@@ -1,4 +1,4 @@
-# 📊 Credit Risk Scoring System with Modular ML Architecture
+# Credit Risk Scoring System with Modular ML Architecture
 
 <p align="center">
   <a href="#-project-overview"><img src="https://img.shields.io/badge/🇺🇸_English-selected-blue?style=for-the-badge" alt="English"></a>
@@ -18,7 +18,7 @@
   <img src="images/01_ss.png" alt="Credit Risk Scoring Simulator" width="800">
 </p>
 
-## 📌 Project Overview
+## Project Overview
 
 This project implements an **end-to-end credit scoring machine learning pipeline**, designed to predict the probability of customer default using structured banking data.
 
@@ -38,7 +38,7 @@ The pipeline covers the full lifecycle:
 
 ---
 
-## 🎯 Problem Statement
+## Problem Statement
 
 Financial institutions need to assess credit risk to decide whether a client is likely to default on a financial obligation.
 
@@ -52,22 +52,22 @@ Financial institutions need to assess credit risk to decide whether a client is 
 
 ---
 
-## 🧠 Dataset Characteristics
+## Dataset Characteristics
 
-| Property | Description |
-|---|---|
-| **Target** | `default_binary` (binary: 0/1) |
-| **Class distribution** | ~98.3% non-default / ~1.7% default (76 out of 4,521) |
-| **Total samples** | 4,521 |
-| **Feature types** | Mostly categorical (job, education, housing, loan, etc.) |
-| **Numerical features** | Age, balance (binned during preprocessing) |
+| Property               | Description                                              |
+| ---------------------- | -------------------------------------------------------- |
+| **Target**             | `default_binary` (binary: 0/1)                           |
+| **Class distribution** | ~98.3% non-default / ~1.7% default (76 out of 4,521)     |
+| **Total samples**      | 4,521                                                    |
+| **Feature types**      | Mostly categorical (job, education, housing, loan, etc.) |
+| **Numerical features** | Age, balance (binned during preprocessing)               |
 
 > [!WARNING]
 > Because the minority class (default) represents only **~1.7%** of the data, metrics such as accuracy are **misleading**. This strongly influenced metric selection and modeling decisions throughout the project.
 
 ---
 
-## 🧩 Pipeline Architecture
+## Pipeline Architecture
 
 ```
 data/dataset/bank.csv
@@ -120,18 +120,18 @@ data/dataset/bank.csv
 
 ### Key Pipeline Steps
 
-| Step | Description |
-|---|---|
-| **Ingestion** | Schema validation against a data contract + type checking |
-| **Feature Engineering** | Custom binning (age, balance) + WOE encoding with Laplace smoothing |
-| **Training** | Logistic Regression and Random Forest, both with `class_weight="balanced"` |
-| **Evaluation** | Threshold-independent metrics (ROC AUC, Gini, AP, Brier) |
-| **Selection** | Automated filtering → ranking → tie-breaking |
-| **Artifacts** | Versioned model + preprocessing stored via `joblib` |
+| Step                    | Description                                                                |
+| ----------------------- | -------------------------------------------------------------------------- |
+| **Ingestion**           | Schema validation against a data contract + type checking                  |
+| **Feature Engineering** | Custom binning (age, balance) + WOE encoding with Laplace smoothing        |
+| **Training**            | Logistic Regression and Random Forest, both with `class_weight="balanced"` |
+| **Evaluation**          | Threshold-independent metrics (ROC AUC, Gini, AP, Brier)                   |
+| **Selection**           | Automated filtering → ranking → tie-breaking                               |
+| **Artifacts**           | Versioned model + preprocessing stored via `joblib`                        |
 
 ---
 
-## 📊 Results & Model Performance
+## Results & Model Performance
 
 ### Threshold-Independent Metrics (Test Set)
 
@@ -141,12 +141,12 @@ These metrics evaluate the model's **ranking ability and probability quality** r
   <img src="images/06_ss.png" alt="Model Quality Metrics" width="800">
 </p>
 
-| Metric | Value | Interpretation |
-|---|---|---|
-| **ROC AUC** | **0.849** | The model correctly ranks a random default above a random non-default **84.9% of the time**. Values above 0.80 are considered good in credit scoring. |
-| **Gini Coefficient** | **0.698** | Industry-standard metric (`2 × AUC − 1`). A Gini of 0.698 indicates **strong discriminatory power** — well above the 0.40 threshold typically expected in banking. |
-| **Average Precision** | **0.075** | Low in absolute terms, but this is **expected** with only 1.7% positives. AP is heavily influenced by the base rate; a random classifier would score ~0.017. Our model achieves **~4.4× better than random**. |
-| **Brier Score** | **0.160** | Measures probability calibration (lower is better, 0 is perfect). A baseline model predicting the base default rate (~1.7%) would achieve a Brier score close to 0.016. Our score of 0.160 reflects imperfect probability calibration and highlights room for improvement. |
+| Metric                | Value     | Interpretation                                                                                                                                                                                                                                                             |
+| --------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ROC AUC**           | **0.849** | The model correctly ranks a random default above a random non-default **84.9% of the time**. Values above 0.80 are considered good in credit scoring.                                                                                                                      |
+| **Gini Coefficient**  | **0.698** | Industry-standard metric (`2 × AUC − 1`). A Gini of 0.698 indicates **strong discriminatory power** — well above the 0.40 threshold typically expected in banking.                                                                                                         |
+| **Average Precision** | **0.075** | Low in absolute terms, but this is **expected** with only 1.7% positives. AP is heavily influenced by the base rate; a random classifier would score ~0.017. Our model achieves **~4.4× better than random**.                                                              |
+| **Brier Score**       | **0.160** | Measures probability calibration (lower is better, 0 is perfect). A baseline model predicting the base default rate (~1.7%) would achieve a Brier score close to 0.016. Our score of 0.160 reflects imperfect probability calibration and highlights room for improvement. |
 
 ### Score Distribution
 
@@ -157,6 +157,7 @@ The histogram below shows how the model distributes default probabilities across
 </p>
 
 **Key observations:**
+
 - The model produces a **clear separation** between high-risk and low-risk customers
 - The majority of customers are clustered at **low default probabilities** (< 0.1), as expected given the class distribution
 - A distinct tail of **high-risk customers** appears above 0.6, indicating the model successfully identifies high-risk profiles
@@ -170,12 +171,12 @@ These metrics change based on the chosen decision threshold and represent the **
   <img src="images/05_ss.png" alt="Decision Performance and Scored Data" width="800">
 </p>
 
-| Metric | Value | Interpretation |
-|---|---|---|
-| **Accuracy** | 0.774 | Misleading in imbalanced settings — a naive "predict all non-default" classifier achieves 98.3% |
-| **Precision** | 0.061 | Of customers flagged as default, 6.1% actually are. Low due to extreme class imbalance |
-| **Recall** | 0.868 | The model catches **86.8% of actual defaults** — critical for risk management |
-| **F1 Score** | 0.114 | Harmonic mean of precision and recall. Low F1 is expected and **not a failure** — it reflects the mathematical reality of imbalanced data |
+| Metric        | Value | Interpretation                                                                                                                            |
+| ------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Accuracy**  | 0.774 | Misleading in imbalanced settings — a naive "predict all non-default" classifier achieves 98.3%                                           |
+| **Precision** | 0.061 | Of customers flagged as default, 6.1% actually are. Low due to extreme class imbalance                                                    |
+| **Recall**    | 0.868 | The model catches **86.8% of actual defaults** — critical for risk management                                                             |
+| **F1 Score**  | 0.114 | Harmonic mean of precision and recall. Low F1 is expected and **not a failure** — it reflects the mathematical reality of imbalanced data |
 
 > [!IMPORTANT]
 > **Why is precision so low?** With only 76 defaults in 4,521 records (1.7%), even a good model will flag many non-defaults. This is the **precision-recall trade-off** inherent to imbalanced problems. In credit scoring, **high recall** (catching most defaults) is often prioritized over high precision, as the cost of missing a default far outweighs the cost of extra reviews.
@@ -199,12 +200,13 @@ The project includes a **Streamlit web application** for interactive credit risk
 </p>
 
 **Features:**
-- 📂 Upload any CSV file with the bank data schema
-- 🎯 Adjust the decision threshold in real-time
-- 📊 Visualize score distributions with color-coded histograms
-- ✅ See approval/rejection summaries
-- 🎯 Analyze threshold-dependent metrics (when ground truth is available)
-- 📈 View official model quality metrics
+
+- Upload any CSV file with the bank data schema
+- Adjust the decision threshold in real-time
+- Visualize score distributions with color-coded histograms
+- See approval/rejection summaries
+- Analyze threshold-dependent metrics (when ground truth is available)
+- View official model quality metrics
 
 ```bash
 streamlit run app.py
@@ -212,7 +214,7 @@ streamlit run app.py
 
 ---
 
-## 🏆 Model Selection
+## Model Selection
 
 A custom `select_best_model` module automates model selection:
 
@@ -228,7 +230,7 @@ A custom `select_best_model` module automates model selection:
 
 ---
 
-## 📦 Artifact Management
+## Artifact Management
 
 The final model is saved as a **versioned artifact** using `joblib`:
 
@@ -242,7 +244,7 @@ This ensures **reproducibility**, **traceability**, and supports safe future upg
 
 ---
 
-## � Project Structure
+## Project Structure
 
 ```
 credit_scoring/
@@ -279,7 +281,7 @@ credit_scoring/
 
 ---
 
-## 📌 Key Conclusions
+## Key Conclusions
 
 1. **ROC AUC of 0.849 and Gini of 0.698** demonstrate the model has strong discriminatory power for separating defaulters from non-defaulters
 2. **Low AP and F1 are expected**, not a failure — they reflect the mathematical reality of extreme class imbalance (1.7% positives)
@@ -289,7 +291,7 @@ credit_scoring/
 
 ---
 
-## 🚀 Future Work
+## Future Work
 
 - [ ] Add **XGBoost** with monotonic constraints
 - [ ] Implement **cross-validation** for robustness testing
@@ -300,7 +302,7 @@ credit_scoring/
 
 ---
 
-## ⚙️ Setup & Usage
+## Setup & Usage
 
 ```bash
 # Create environment
